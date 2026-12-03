@@ -15,7 +15,7 @@ import {
 } from '../engine/cards';
 import { cardCodebookProblems, decodeCard, samplePrompt, type CardCodebook } from '../engine/cardDecoder';
 import type { CardSettings } from '../engine/config';
-import { cardVars } from '../engine/router';
+import { cardVars, withoutPauses } from '../engine/router';
 import { fill } from '../engine/text';
 import { actions, CARD_ASSET, imageUrl, type AppState } from '../state/store';
 import { Field, FileButton, ListInput, NumberInput, Panel, Problems, TextInput, Toggle } from './ui';
@@ -183,7 +183,7 @@ export function CardsTab({ app }: { app: AppState }) {
             <NumberInput value={card.thinkingSeconds} min={0} max={30} step={0.5} onChange={(thinkingSeconds) => update({ thinkingSeconds: Math.max(0, thinkingSeconds) })} />
           </Field>
         </div>
-        <Field label="Reveal message">
+        <Field label="Reveal message (before the image). Put [pause 2] on its own line to stop typing for 2 seconds. {card} names the card, if you want it said.">
           <TextInput multiline value={card.reveal} onChange={(reveal) => update({ reveal })} />
         </Field>
         <Toggle checked={card.showImage} onChange={(showImage) => update({ showImage })} label="Generate the card illustration after the message" />
@@ -246,7 +246,7 @@ function CardDetail({ app, card, onClose }: { app: AppState; card: Card; onClose
   const id = cardId(card);
   const asset = app.assets[CARD_ASSET(card)];
   const prompt = samplePrompt(card, app.config.card.codebook);
-  const reveal = fill(app.config.card.reveal, cardVars(card, app.config.assistantName));
+  const reveal = withoutPauses(fill(app.config.card.reveal, cardVars(card, app.config.assistantName)));
   return (
     <div className="pf-detail">
       <img src={imageUrl({ kind: 'card', cardId: id }) ?? ''} alt="" />

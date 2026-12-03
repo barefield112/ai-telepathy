@@ -42,6 +42,7 @@ export interface AppConfig extends EngineConfig {
 export type Part =
   | { type: 'thinking'; label: string; seconds: number }
   | { type: 'text'; md: string }
+  | { type: 'pause'; seconds: number }
   | { type: 'image'; source: ImageSource; extraction: boolean; extracted?: boolean };
 
 export interface UserMessage {

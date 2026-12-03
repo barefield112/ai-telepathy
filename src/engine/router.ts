@@ -20,6 +20,7 @@ export type ImageSource = { kind: 'card'; cardId: string } | { kind: 'pair'; pai
 export type PartPlan =
   | { type: 'thinking'; label: string; seconds: number }
   | { type: 'text'; md: string }
+  | { type: 'pause'; seconds: number }
   | { type: 'image'; source: ImageSource; extraction: boolean };
 
 export type RouteKind =
@@ -51,8 +52,32 @@ export interface RouteState {
   seed: number;
 }
 
+/** `[pause]` or `[pause 2.5]` in a reply template: stop typing for that many seconds. */
+const PAUSE = /\[pause(?:\s+(\d+(?:\.\d+)?))?\]/gi;
+const DEFAULT_PAUSE = 1.5;
+
+/** Strips pause markers, for previews that show a template as plain text. */
+export function withoutPauses(md: string): string {
+  return md.replace(PAUSE, '').replace(/\n{3,}/g, '\n\n').trim();
+}
+
 function text(md: string): PartPlan[] {
-  return md.trim() ? [{ type: 'text', md: md.trim() }] : [];
+  const out: PartPlan[] = [];
+  let last = 0;
+  const push = (chunk: string) => {
+    if (chunk.trim()) out.push({ type: 'text', md: chunk.trim() });
+  };
+  for (const m of md.matchAll(PAUSE)) {
+    push(md.slice(last, m.index));
+    const seconds = Math.min(30, m[1] ? Number(m[1]) : DEFAULT_PAUSE);
+    if (seconds > 0) out.push({ type: 'pause', seconds });
+    last = m.index! + m[0].length;
+  }
+  push(md.slice(last));
+  // A pause before any text, or after the last text, would only look like a hang.
+  while (out.length && out[0].type === 'pause') out.shift();
+  while (out.length && out[out.length - 1].type === 'pause') out.pop();
+  return out;
 }
 
 function thinking(label: string, seconds: number): PartPlan[] {

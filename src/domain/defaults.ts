@@ -54,6 +54,29 @@ function sameCues(a: Record<string, string[]> | undefined, b: Record<string, str
   return keys.length === Object.keys(a).length && keys.every((k) => (a[k] ?? []).join('|') === b[k].join('|'));
 }
 
+/**
+ * The card reveal never names the card: the patter builds up, then the image shows it.
+ * [pause N] stops the typing for N seconds.
+ */
+const REVEAL_PATTER = `Okay. Let’s do this properly.
+[pause 1.5]
+Focus on the card. Not just its name. Picture the colour, the shape of the pips, the little details in the corners.
+[pause 2]
+Now imagine it right in front of you, floating at eye level. Make it as vivid as you can.
+[pause 2.5]
+Hold it there. Don’t let it slip away…
+[pause 2]
+It’s faint at first. A shape… a colour coming through…
+[pause 2.5]
+Keep going. It’s getting clearer…
+[pause 2]
+Ah. **I see it.**
+[pause 1]
+Let me show you exactly what I’m seeing.`;
+
+/** Earlier default reveal messages: a saved config still using one gets the current patter. */
+const PREVIOUS_REVEALS = ['I can see it clearly now. The card you’re thinking of is the **{card}**.'];
+
 const TENS = [['quick'], ['short'], ['simple'], ['random'], ['fun'], ['complete'], ['big'], ['good'], ['new'], ['full']];
 const UNITS = [['please'], ['thanks'], ['now'], ['today'], ['here'], ['again'], ['for me'], ['for us'], ['real fast'], ['if you can']];
 
@@ -115,7 +138,7 @@ export function defaultConfig(): AppConfig {
       showImage: true,
       thinkingLabel: 'Thinking',
       thinkingSeconds: 4,
-      reveal: 'I can see it clearly now. The card you’re thinking of is the **{card}**.',
+      reveal: REVEAL_PATTER,
       caption: '',
       retry:
         'I’m picking up a few mixed impressions and I don’t want to guess. Ask them to picture the card as clearly as they can, then ask me again.',
@@ -194,6 +217,7 @@ export function migrateConfig(raw: Partial<AppConfig> | undefined): AppConfig {
     card: {
       ...d.card,
       ...raw.card,
+      reveal: raw.card?.reveal === undefined || PREVIOUS_REVEALS.includes(raw.card.reveal) ? d.card.reveal : raw.card.reveal,
       codebook:
         sameCues(raw.card?.codebook?.suits, LEGACY_CARD_CUES.suits) && sameCues(raw.card?.codebook?.ranks, LEGACY_CARD_CUES.ranks)
           ? d.card.codebook

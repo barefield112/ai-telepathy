@@ -163,6 +163,23 @@ describe('card decoder', () => {
   });
 });
 
+describe('pauses in reply templates', () => {
+  it('splits text at [pause N] markers and drops leading/trailing pauses', () => {
+    const cfg = defaultConfig();
+    cfg.card.reveal = '[pause] One.\n[pause 2]\nTwo [pause 0.5] three.[pause 9]';
+    cfg.card.showImage = false;
+    cfg.card.thinkingSeconds = 0;
+    const p = planResponse('Hey chat, do you know their card?', cfg, { override: NO_OVERRIDE, lastPrediction: null, seed: 1 });
+    expect(p.parts).toEqual([
+      { type: 'text', md: 'One.' },
+      { type: 'pause', seconds: 2 },
+      { type: 'text', md: 'Two' },
+      { type: 'pause', seconds: 0.5 },
+      { type: 'text', md: 'three.' },
+    ]);
+  });
+});
+
 describe('stored configuration', () => {
   it('moves an untouched first-version codebook to the current one', () => {
     const old = defaultConfig();
@@ -184,6 +201,13 @@ describe('stored configuration', () => {
     const saved = defaultConfig();
     saved.card.codebook = { ...saved.card.codebook, suits: { C: ['Hey chat'], S: ['Hey ChatGPT', 'Hey Chat GPT'], H: ['Hey, quick question'], D: ['Hey, super quick question'] } };
     expect(migrateConfig(saved).card.codebook.suits.D).toContain('Super quick question');
+  });
+
+  it('moves the old card-naming reveal to the patter, keeps a custom one', () => {
+    const old = { ...defaultConfig(), card: { ...defaultConfig().card, reveal: 'I can see it clearly now. The card you’re thinking of is the **{card}**.' } };
+    expect(migrateConfig(old).card.reveal).toBe(defaultConfig().card.reveal);
+    const mine = { ...defaultConfig(), card: { ...defaultConfig().card, reveal: 'It is the {card}!' } };
+    expect(migrateConfig(mine).card.reveal).toBe('It is the {card}!');
   });
 
   it('keeps a codebook the performer has customised', () => {
@@ -263,9 +287,14 @@ describe('router', () => {
   it('reveals a decoded card with an image', () => {
     const p = planResponse('Hey, quick question, could you tell me their card?', cfg, state());
     expect(p.kind).toBe('card');
-    expect(p.parts.map((x) => x.type)).toEqual(['thinking', 'text', 'image']);
-    expect(p.parts[1]).toMatchObject({ md: expect.stringContaining('Three of Hearts') });
-    expect(p.parts[2]).toMatchObject({ source: { kind: 'card', cardId: '3H' } });
+    const types = p.parts.map((x) => x.type);
+    expect(types[0]).toBe('thinking');
+    expect(types.at(-1)).toBe('image');
+    expect(types.filter((t) => t === 'pause').length).toBeGreaterThan(3);
+    // The patter never names the card: only the image reveals it.
+    const said = p.parts.map((x) => (x.type === 'text' ? x.md : '')).join(' ');
+    expect(said).not.toMatch(/three|hearts|♥|3H/i);
+    expect(p.parts.at(-1)).toMatchObject({ source: { kind: 'card', cardId: '3H' } });
   });
 
   it('never guesses an incomplete card', () => {

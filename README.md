@@ -42,8 +42,13 @@ one keyword after it signals the value.
 | Q | question | Can I ask you a **question** about their card? |
 | K | know | Do you **know** their card? |
 
-“Hey, quick question, could you tell me their card?” → Three of Hearts. The AI “thinks”, names
-the card, then generates the illustration (robot magician holding the card, you in a cell).
+“Hey, quick question, could you tell me their card?” → Three of Hearts. The AI “thinks”, then
+talks the spectator through a slow visualisation (“Focus on the card… imagine it in front of
+you… ah, I see it”) **without naming the card**, then generates the illustration: the robot
+holding the card, with the bald, bearded magician locked in a cell behind it. Edit the patter
+in Dashboard → Cards; `[pause 2]` on its own line stops the typing for 2 seconds, and `{card}`
+names the card if you ever want it said. Under the image, Share opens the share sheet and Save
+downloads it (on iPhone, Save opens the share sheet: choose “Save Image” for Photos).
 
 Rules:
 - The opening phrase must start the prompt. The “question” inside “Hey, quick question” is

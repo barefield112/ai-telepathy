@@ -6,6 +6,7 @@ import { Icon } from './icons';
 import { Markdown } from './Markdown';
 import { plainText } from './mdParse';
 import type { ViewerImage } from './ImageViewer';
+import { imageFileName, prepare, shareImage, shareText } from './imageShare';
 
 function Thinking({ part, active, onDone }: { part: Extract<Part, { type: 'thinking' }>; active: boolean; onDone(): void }) {
   useEffect(() => {
@@ -19,6 +20,16 @@ function Thinking({ part, active, onDone }: { part: Extract<Part, { type: 'think
       Thought for {Math.max(1, Math.round(part.seconds))}s <Icon.Chevron size={15} />
     </div>
   );
+}
+
+/** A beat of silence inside a reply (`[pause N]` in a template). */
+function Pause({ seconds, active, onDone }: { seconds: number; active: boolean; onDone(): void }) {
+  useEffect(() => {
+    if (!active) return;
+    const t = window.setTimeout(onDone, seconds * 1000);
+    return () => window.clearTimeout(t);
+  }, [active, seconds, onDone]);
+  return null;
 }
 
 export function AssistantMessageView({
@@ -59,6 +70,19 @@ export function AssistantMessageView({
     .map((p) => plainText(p.md))
     .join('\n\n');
 
+  // The image this answer shows (after an extraction, the empty version), for the Share button.
+  const imgPart = parts.find((p): p is Extract<Part, { type: 'image' }> => p.type === 'image');
+  const shownImage = imgPart
+    ? (imgPart.extracted && imgPart.source.kind === 'pair' ? imageUrl(imgPart.source, 'empty') : null) ?? imageUrl(imgPart.source, 'full')
+    : null;
+  useEffect(() => {
+    if (finished && shownImage) prepare(shownImage).catch(() => {});
+  }, [finished, shownImage]);
+  const share = () => {
+    if (shownImage) void shareImage(shownImage, imageFileName(config.assistantName));
+    else if (text) void shareText(text);
+  };
+
   const [copied, setCopied] = useState(false);
   const copy = () => {
     navigator.clipboard?.writeText(text).catch(() => {});
@@ -73,6 +97,7 @@ export function AssistantMessageView({
         if (i > step) return null;
         const active = live && i === step;
         if (p.type === 'thinking') return <Thinking key={i} part={p} active={active} onDone={next} />;
+        if (p.type === 'pause') return <Pause key={i} seconds={p.seconds} active={active} onDone={next} />;
         if (p.type === 'text') {
           return <Markdown key={i} md={p.md} active={active} speed={config.behaviour.streamSpeed} onDone={next} />;
         }
@@ -89,6 +114,7 @@ export function AssistantMessageView({
               full &&
               onOpenImage({
                 src: full,
+                name: imageFileName(config.assistantName),
                 emptySrc: p.extraction ? empty : null,
                 extracted: p.extracted,
                 onExtracted: p.extraction && empty ? () => actions.markExtracted(msg.id, i) : undefined,
@@ -113,7 +139,7 @@ export function AssistantMessageView({
           <button aria-label="Read aloud">
             <Icon.Speaker size={19} />
           </button>
-          <button aria-label="Share">
+          <button aria-label="Share" onClick={share}>
             <Icon.Share size={19} />
           </button>
           <button aria-label="More">

@@ -1,7 +1,7 @@
 /**
  * Built-in reveal art: an original robot mascot in a top hat, on a theatre stage,
- * holding the chosen playing card. The human magician sits in a little jail cell
- * in the background. All 52 images share one composition (1024 × 1024) and only the
+ * holding the chosen playing card. The human magician (bald, bearded, no hat) sits in a
+ * jail cell at the back of the stage. All 52 images share one composition (1024 × 1024) and only the
  * card face changes. Performers can replace any of them with uploaded images.
  */
 import { isRed, type Card, type Rank } from '../engine/cards';
@@ -160,48 +160,82 @@ function frame(): string {
     <rect x="0" y="0" width="1024" height="20" fill="#5a0812"/>`;
 }
 
-/** The human magician, sitting in a small cell at the back of the stage. */
-function jailCell(): string {
-  const x = 738, y = 548, w = 160, h = 214;
-  const bars = Array.from({ length: 7 }, (_, i) => {
-    const bx = x + 12 + i * ((w - 24) / 6);
-    return `<rect x="${bx - 4}" y="${y + 10}" width="8" height="${h - 20}" rx="4" fill="url(#bars)"/>`;
-  }).join('');
-  const cx = x + w / 2;
+/**
+ * The human magician: fully bald, short reddish beard, big grin, black blazer over an
+ * open-collar white shirt. Drawn around (0, 0) = the middle of the cell floor, in units
+ * where the cell is 214 tall; jailCell() scales him to fit.
+ */
+function magician(): string {
+  const skin = '#f1c2a0';
+  const skinShade = '#e0a582';
+  const beard = '#b06a3b';
+  const suit = '#15151c';
   return `
-    <ellipse cx="${cx}" cy="${y + h + 6}" rx="${w * 0.62}" ry="14" fill="#000" opacity="0.35" filter="url(#soft)"/>
-    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#232233"/>
-    <rect x="${x}" y="${y + h - 40}" width="${w}" height="40" fill="#2f2c3c"/>
-    <rect x="${cx - 46}" y="${y + h - 70}" width="92" height="14" rx="4" fill="#5a4636"/>
-    <!-- magician -->
-    <g>
-      <rect x="${cx - 30}" y="${y + h - 60}" width="22" height="36" rx="8" fill="#1a1a22"/>
-      <rect x="${cx + 8}" y="${y + h - 60}" width="22" height="36" rx="8" fill="#1a1a22"/>
-      <ellipse cx="${cx - 22}" cy="${y + h - 22}" rx="16" ry="7" fill="#0b0b0f"/>
-      <ellipse cx="${cx + 22}" cy="${y + h - 22}" rx="16" ry="7" fill="#0b0b0f"/>
-      <path d="M${cx - 34} ${y + h - 62} L${cx - 30} ${y + 112} Q${cx} ${y + 100} ${cx + 30} ${y + 112} L${cx + 34} ${y + h - 62} Z" fill="#1b1b25"/>
-      <path d="M${cx - 10} ${y + 110} L${cx} ${y + 140} L${cx + 10} ${y + 110} Z" fill="#f4f4f4"/>
-      <path d="M${cx - 9} ${y + 112} L${cx} ${y + 117} L${cx + 9} ${y + 112} L${cx + 9} ${y + 122} L${cx} ${y + 117} L${cx - 9} ${y + 122} Z" fill="#c8102e"/>
-      <path d="M${cx - 30} ${y + 118} Q${cx - 46} ${y + 140} ${cx - 26} ${y + h - 64}" stroke="#1b1b25" stroke-width="13" fill="none" stroke-linecap="round"/>
-      <path d="M${cx + 30} ${y + 118} Q${cx + 46} ${y + 140} ${cx + 26} ${y + h - 64}" stroke="#1b1b25" stroke-width="13" fill="none" stroke-linecap="round"/>
-      <circle cx="${cx - 25}" cy="${y + h - 62}" r="7" fill="#f0c3a0"/>
-      <circle cx="${cx + 25}" cy="${y + h - 62}" r="7" fill="#f0c3a0"/>
-      <circle cx="${cx}" cy="${y + 86}" r="24" fill="#f0c3a0"/>
-      <path d="M${cx - 15} ${y + 81} L${cx - 5} ${y + 76}" stroke="#4a3426" stroke-width="3" stroke-linecap="round"/>
-      <path d="M${cx + 15} ${y + 81} L${cx + 5} ${y + 76}" stroke="#4a3426" stroke-width="3" stroke-linecap="round"/>
-      <circle cx="${cx - 8}" cy="${y + 88}" r="2.6" fill="#2b1d14"/>
-      <circle cx="${cx + 8}" cy="${y + 88}" r="2.6" fill="#2b1d14"/>
-      <path d="M${cx - 8} ${y + 101} Q${cx} ${y + 95} ${cx + 8} ${y + 101}" stroke="#7a3d2a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-      <rect x="${cx - 30}" y="${y + 62}" width="60" height="7" rx="3" fill="#0e0e13"/>
-      <rect x="${cx - 19}" y="${y + 26}" width="38" height="40" rx="3" fill="#15151c"/>
-      <rect x="${cx - 19}" y="${y + 52}" width="38" height="8" fill="#c8102e"/>
-    </g>
+    <!-- bench, legs, shoes -->
+    <rect x="-46" y="-70" width="92" height="14" rx="4" fill="#5a4636"/>
+    <rect x="-30" y="-60" width="22" height="36" rx="8" fill="#1a1a22"/>
+    <rect x="8" y="-60" width="22" height="36" rx="8" fill="#1a1a22"/>
+    <ellipse cx="-22" cy="-22" rx="16" ry="7" fill="#0b0b0f"/>
+    <ellipse cx="22" cy="-22" rx="16" ry="7" fill="#0b0b0f"/>
+    <!-- blazer and open-collar shirt -->
+    <path d="M-36 -62 L-33 -108 Q0 -120 33 -108 L36 -62 Z" fill="${suit}"/>
+    <path d="M-13 -112 L0 -74 L13 -112 Z" fill="#f6f6f8"/>
+    <path d="M-13 -113 L-21 -104 L-7 -99 Z" fill="#ffffff"/>
+    <path d="M13 -113 L21 -104 L7 -99 Z" fill="#ffffff"/>
+    <path d="M-14 -110 L-5 -76" stroke="#0a0a10" stroke-width="2.5"/>
+    <path d="M14 -110 L5 -76" stroke="#0a0a10" stroke-width="2.5"/>
+    <circle cx="0" cy="-92" r="1.3" fill="#c9c9d2"/>
+    <circle cx="0" cy="-82" r="1.3" fill="#c9c9d2"/>
+    <!-- arms resting on the knees, watch on the left wrist -->
+    <path d="M-31 -104 Q-47 -84 -26 -64" stroke="${suit}" stroke-width="13" fill="none" stroke-linecap="round"/>
+    <path d="M31 -104 Q47 -84 26 -64" stroke="${suit}" stroke-width="13" fill="none" stroke-linecap="round"/>
+    <rect x="-31" y="-70" width="10" height="5" rx="2" fill="#2a2a2a" stroke="#c9a24a" stroke-width="1"/>
+    <circle cx="-25" cy="-61" r="7" fill="${skin}"/>
+    <circle cx="25" cy="-61" r="7" fill="${skin}"/>
+    <!-- neck -->
+    <rect x="-8" y="-124" width="16" height="14" fill="${skinShade}"/>
+    <!-- head: fully bald -->
+    <ellipse cx="-26" cy="-140" rx="5" ry="8" fill="${skinShade}"/>
+    <ellipse cx="26" cy="-140" rx="5" ry="8" fill="${skinShade}"/>
+    <ellipse cx="0" cy="-143" rx="26" ry="31" fill="${skin}"/>
+    <ellipse cx="-9" cy="-165" rx="10" ry="5" fill="#fff" opacity="0.5" transform="rotate(-18 -9 -165)"/>
+    <ellipse cx="-15" cy="-133" rx="5" ry="3" fill="#ec8f86" opacity="0.35"/>
+    <ellipse cx="15" cy="-133" rx="5" ry="3" fill="#ec8f86" opacity="0.35"/>
+    <!-- short reddish beard along the jaw and chin, moustache -->
+    <path d="M-25 -142 Q-26 -118 0 -112 Q26 -118 25 -142 Q21 -128 12 -126 Q0 -123 -12 -126 Q-21 -128 -25 -142 Z" fill="${beard}" opacity="0.92"/>
+    <path d="M-10 -131 Q0 -135 10 -131" stroke="${beard}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    <!-- big grin -->
+    <path d="M-9 -129 Q0 -119 9 -129 Z" fill="#ffffff" stroke="#8a4a2a" stroke-width="1.2" stroke-linejoin="round"/>
+    <!-- eyes, brows, nose -->
+    <ellipse cx="-9" cy="-145" rx="2.8" ry="2.4" fill="#3f6f6c"/>
+    <ellipse cx="9" cy="-145" rx="2.8" ry="2.4" fill="#3f6f6c"/>
+    <circle cx="-8.3" cy="-145.7" r="0.9" fill="#fff"/>
+    <circle cx="9.7" cy="-145.7" r="0.9" fill="#fff"/>
+    <path d="M-14 -151 Q-9 -154 -4 -151" stroke="#a0683f" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M4 -151 Q9 -154 14 -151" stroke="#a0683f" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M-3.5 -136 Q0 -133.5 3.5 -136" stroke="${skinShade}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+}
+
+/** The magician's cell at the back of the stage, right of the robot. */
+function jailCell(): string {
+  const x = 700, y = 500, w = 220, h = 300;
+  const scale = (h / 214) * 0.98;
+  const cx = x + w / 2;
+  // Bars are spaced to leave a wide gap in the middle, so his face is never covered.
+  const bars = [-98, -74, -50, 50, 74, 98]
+    .map((dx) => `<rect x="${cx + dx - 4}" y="${y + 12}" width="8" height="${h - 24}" rx="4" fill="url(#bars)"/>`)
+    .join('');
+  return `
+    <ellipse cx="${cx}" cy="${y + h + 8}" rx="${w * 0.62}" ry="18" fill="#000" opacity="0.35" filter="url(#soft)"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#232233"/>
+    <rect x="${x}" y="${y + h - 56}" width="${w}" height="56" fill="#2f2c3c"/>
+    <g transform="translate(${cx} ${y + h}) scale(${scale.toFixed(3)})">${magician()}</g>
     ${bars}
-    <rect x="${x}" y="${y}" width="${w}" height="14" rx="6" fill="url(#bars)"/>
-    <rect x="${x}" y="${y + h - 14}" width="${w}" height="14" rx="6" fill="url(#bars)"/>
-    <rect x="${x}" y="${y + h / 2 - 5}" width="${w}" height="10" rx="5" fill="url(#bars)"/>
-    <rect x="${x + w - 40}" y="${y + h / 2 - 16}" width="26" height="32" rx="5" fill="#b8902c" stroke="#7a5d14" stroke-width="2"/>
-    <circle cx="${x + w - 27}" cy="${y + h / 2 - 2}" r="4" fill="#3b2c08"/>`;
+    <rect x="${x}" y="${y}" width="${w}" height="18" rx="8" fill="url(#bars)"/>
+    <rect x="${x}" y="${y + h - 18}" width="${w}" height="18" rx="8" fill="url(#bars)"/>
+    <rect x="${x + w - 30}" y="${y + h / 2 - 22}" width="36" height="44" rx="7" fill="#b8902c" stroke="#7a5d14" stroke-width="3"/>
+    <path d="M${x + w - 22} ${y + h / 2 - 22} V${y + h / 2 - 34} Q${x + w - 12} ${y + h / 2 - 48} ${x + w - 2} ${y + h / 2 - 34} V${y + h / 2 - 22}" fill="none" stroke="#9a7a24" stroke-width="5"/>
+    <circle cx="${x + w - 12}" cy="${y + h / 2 - 3}" r="5.5" fill="#3b2c08"/>`;
 }
 
 function robot(card: Card): string {
@@ -263,7 +297,7 @@ export function cardArtSvg(card: Card): string {
     ${stage()}
     ${jailCell()}
     ${frame()}
-    ${robot(card)}
+    <g transform="translate(-40 0)">${robot(card)}</g>
   </svg>`;
 }
 
