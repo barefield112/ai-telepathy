@@ -120,9 +120,9 @@ export function ChatApp({ app, onSecret }: { app: AppState; onSecret(): void }) 
     return kind !== null;
   };
 
-  const style: React.CSSProperties = vv
-    ? { top: vv.offsetTop, height: vv.height }
-    : {};
+  // Follow the visible area only while the keyboard has it shrunk or slid; otherwise the
+  // app fills the whole screen (CSS), right down to the bottom edge.
+  const style: React.CSSProperties = vv && (vv.keyboard || vv.offsetTop > 0) ? { top: vv.offsetTop, height: vv.height } : {};
 
   return (
     <div className={`mu-app${vv?.keyboard ? ' kb' : ''}`} style={style}>

@@ -415,10 +415,24 @@
   right: 0;
   bottom: 0;
   z-index: 20;
-  padding: 0 13px calc(var(--sab) + 8px);
+  padding: 0 13px calc(var(--sab) + 2px);
+  /* Solid black under the message box down to the screen edge, so nothing (scrolled
+     content, or iOS tinting the bottom edge from the grey field) shows below it. */
+  background: var(--bg);
+}
+/* A soft fade above the solid area so scrolled text doesn't end in a hard line. */
+.mu-bottom::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 18px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0), var(--bg));
+  pointer-events: none;
 }
 .mu-app.kb .mu-bottom {
-  padding-bottom: 10px;
+  padding-bottom: 6px;
 }
 .mu-down {
   position: absolute;
