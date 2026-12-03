@@ -1,5 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useVisualViewport } from '../shared/useVisualViewport';
+
+/** Open with ?vvdebug to show the keyboard/viewport measurements on screen. */
+const VV_DEBUG = new URLSearchParams(location.search).has('vvdebug');
 import { cardFromId, cardShort, parseCardCode } from '../engine/cards';
 import type { Message } from '../domain/models';
 import { actions, type AppState } from '../state/store';
@@ -123,6 +126,11 @@ export function ChatApp({ app, onSecret }: { app: AppState; onSecret(): void }) 
 
   return (
     <div className={`mu-app${vv?.keyboard ? ' kb' : ''}`} style={style}>
+      {VV_DEBUG && vv && (
+        <div className="mu-vv-debug">
+          vv {Math.round(vv.height)} @ {Math.round(vv.offsetTop)} · inner {window.innerHeight} · scrollY {Math.round(window.scrollY)} · kb {vv.keyboard ? 'yes' : 'no'}
+        </div>
+      )}
       <div className={`mu-main${drawer ? ' pushed' : ''}`}>
         <Header
           config={config}
