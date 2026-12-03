@@ -1,8 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useVisualViewport } from '../shared/useVisualViewport';
+import { isAppleTouch } from './imageShare';
 
-/** Open with ?vvdebug to show the keyboard/viewport measurements on screen. */
-const VV_DEBUG = new URLSearchParams(location.search).has('vvdebug');
 import { cardFromId, cardShort, parseCardCode } from '../engine/cards';
 import type { Message } from '../domain/models';
 import { actions, type AppState } from '../state/store';
@@ -11,6 +10,18 @@ import { Drawer, Header, PlusSheet } from './Chrome';
 import { Composer } from './Composer';
 import { ImageViewer, type ViewerImage } from './ImageViewer';
 import { Icon, SUGGESTION_ICONS } from './icons';
+
+/** Open with ?vvdebug to show the keyboard/viewport measurements on screen. */
+const VV_DEBUG = new URLSearchParams(location.search).has('vvdebug');
+
+const HOME_SCREEN_IOS =
+  isAppleTouch() &&
+  ((navigator as Navigator & { standalone?: boolean }).standalone === true || matchMedia('(display-mode: standalone)').matches);
+
+function fullScreenHeight(): number {
+  const portrait = matchMedia('(orientation: portrait)').matches;
+  return portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+}
 
 function groupTurns(messages: Message[]): Message[][] {
   const turns: Message[][] = [];
@@ -122,7 +133,15 @@ export function ChatApp({ app, onSecret }: { app: AppState; onSecret(): void }) 
 
   // Follow the visible area only while the keyboard has it shrunk or slid; otherwise the
   // app fills the whole screen (CSS), right down to the bottom edge.
-  const style: React.CSSProperties = vv && (vv.keyboard || vv.offsetTop > 0) ? { top: vv.offsetTop, height: vv.height } : {};
+  // While typing, follow the visible area. Otherwise a Home Screen app on iPhone fills the
+  // whole screen: iOS sometimes reports its window ~47pt short (missing the status bar),
+  // which left the message box floating high with a strip of empty screen under it.
+  const style: React.CSSProperties =
+    vv && (vv.keyboard || vv.offsetTop > 0)
+      ? { top: vv.offsetTop, height: vv.height }
+      : HOME_SCREEN_IOS
+        ? { top: 0, height: fullScreenHeight() }
+        : {};
 
   return (
     <div className={`mu-app${vv?.keyboard ? ' kb' : ''}`} style={style}>
