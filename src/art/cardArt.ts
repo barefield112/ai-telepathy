@@ -153,9 +153,6 @@ const DEFS = `
     <linearGradient id="rail" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#d7dbe3"/><stop offset="0.5" stop-color="#8c929f"/><stop offset="1" stop-color="#4f5462"/>
     </linearGradient>
-    <linearGradient id="padlock" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f3cf6a"/><stop offset="0.55" stop-color="#c3952f"/><stop offset="1" stop-color="#7d5a14"/>
-    </linearGradient>
     <radialGradient id="skin" cx="0.38" cy="0.3" r="0.8">
       <stop offset="0" stop-color="#f9d6ba"/><stop offset="0.65" stop-color="#efbd9a"/><stop offset="1" stop-color="#d99a76"/>
     </radialGradient>
@@ -224,7 +221,7 @@ function frame(): string {
 }
 
 /**
- * The human magician: fully bald, short reddish beard, big grin, black blazer over an
+ * The human magician: fully bald, short reddish beard, sad face, black blazer over an
  * open-collar white shirt. Drawn around (0, 0) = the middle of the cell floor, in units
  * where the cell is 214 tall; jailCell() scales him to fit.
  */
@@ -269,15 +266,19 @@ function magician(): string {
     <path d="M-25 -142 Q-26 -118 0 -112 Q26 -118 25 -142 Q21 -128 12 -126 Q0 -123 -12 -126 Q-21 -128 -25 -142 Z" fill="${beard}" opacity="0.92"/>
     <path d="M-25 -142 Q-26 -118 0 -112 Q26 -118 25 -142" fill="none" stroke="#8d5029" stroke-width="1.5" opacity="0.6"/>
     <path d="M-10 -131 Q0 -135 10 -131" stroke="${beard}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-    <!-- big grin -->
-    <path d="M-9 -129 Q0 -119 9 -129 Z" fill="#ffffff" stroke="#8a4a2a" stroke-width="1.2" stroke-linejoin="round"/>
+    <!-- sad: downturned mouth -->
+    <path d="M-7.5 -122.5 Q0 -129 7.5 -122.5" stroke="#5e2f18" stroke-width="2.6" fill="none" stroke-linecap="round"/>
     <!-- eyes, brows, nose -->
     <ellipse cx="-9" cy="-145" rx="2.8" ry="2.4" fill="#3f6f6c"/>
     <ellipse cx="9" cy="-145" rx="2.8" ry="2.4" fill="#3f6f6c"/>
     <circle cx="-8.3" cy="-145.7" r="0.9" fill="#fff"/>
     <circle cx="9.7" cy="-145.7" r="0.9" fill="#fff"/>
-    <path d="M-14 -151 Q-9 -154 -4 -151" stroke="#a0683f" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-    <path d="M4 -151 Q9 -154 14 -151" stroke="#a0683f" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M-14.5 -148.5 Q-9.5 -150 -4 -155" stroke="#a0683f" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+    <path d="M4 -155 Q9.5 -150 14.5 -148.5" stroke="#a0683f" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+    <!-- heavy upper lids and a tear -->
+    <path d="M-12.5 -147 Q-9 -148.5 -5.5 -147.6" stroke="#c98d6c" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path d="M5.5 -147.6 Q9 -148.5 12.5 -147" stroke="#c98d6c" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path d="M12 -141.5 Q10 -137.5 12 -135.8 Q14 -137.5 12 -141.5 Z" fill="#9fd6ff" opacity="0.9"/>
     <path d="M-3.5 -136 Q0 -133.5 3.5 -136" stroke="${skinShade}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
 }
 
@@ -302,7 +303,6 @@ function jailCell(): string {
     return `<rect x="${x}" y="${by}" width="${w}" height="1.5" fill="#000" opacity="0.2"/>${joints}`;
   }).join('');
   const rivets = (ry: number) => barX.map((bx) => `<circle cx="${bx}" cy="${ry}" r="2.6" fill="#e9ecf2" opacity="0.8"/>`).join('');
-  const lx = x + 22, ly = y + h / 2 - 22; // on the left, clear of the curtain tie-back
   return `
     <ellipse cx="${cx}" cy="${y + h + 8}" rx="${w * 0.62}" ry="18" fill="#000" opacity="0.4" filter="url(#soft)"/>
     <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="url(#cellWall)"/>
@@ -317,13 +317,7 @@ function jailCell(): string {
     <rect x="${x}" y="${y + h - 16}" width="${w}" height="16" rx="7" fill="url(#rail)"/>
     ${rivets(y + 8)}
     ${rivets(y + h - 8)}
-    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="2"/>
-    <!-- padlock -->
-    <path d="M${lx + 8} ${ly} V${ly - 12} Q${lx + 18} ${ly - 28} ${lx + 28} ${ly - 12} V${ly}" fill="none" stroke="url(#rail)" stroke-width="5.5"/>
-    <rect x="${lx}" y="${ly}" width="36" height="44" rx="8" fill="url(#padlock)" stroke="#6b4c10" stroke-width="2"/>
-    <rect x="${lx + 4}" y="${ly + 4}" width="8" height="30" rx="4" fill="#fff" opacity="0.28"/>
-    <circle cx="${lx + 18}" cy="${ly + 18}" r="5" fill="#3b2c08"/>
-    <path d="M${lx + 16} ${ly + 21} L${lx + 20} ${ly + 21} L${lx + 21} ${ly + 32} L${lx + 15} ${ly + 32} Z" fill="#3b2c08"/>`;
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="2"/>`;
 }
 
 function robot(card: Card): string {
