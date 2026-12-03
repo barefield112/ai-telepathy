@@ -415,7 +415,7 @@
   right: 0;
   bottom: 0;
   z-index: 20;
-  padding: 0 34px calc(var(--sab) + 1px);
+  padding: 0 34px calc(var(--sab) + 5px);
   /* Solid black under the message box down to the screen edge, so nothing (scrolled
      content, or iOS tinting the bottom edge from the grey field) shows below it. */
   background: var(--bg);

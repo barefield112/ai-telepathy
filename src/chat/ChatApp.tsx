@@ -133,21 +133,22 @@ export function ChatApp({ app, onSecret }: { app: AppState; onSecret(): void }) 
 
   // Follow the visible area only while the keyboard has it shrunk or slid; otherwise the
   // app fills the whole screen (CSS), right down to the bottom edge.
-  // While typing, follow the visible area. Otherwise a Home Screen app on iPhone fills the
-  // whole screen: iOS sometimes reports its window ~47pt short (missing the status bar),
-  // which left the message box floating high with a strip of empty screen under it.
-  const style: React.CSSProperties =
-    vv && (vv.keyboard || vv.offsetTop > 0)
-      ? { top: vv.offsetTop, height: vv.height }
-      : HOME_SCREEN_IOS
-        ? { top: 0, height: fullScreenHeight() }
-        : {};
+  // While typing, follow the visible area. Otherwise fill the window. On some iPhones a
+  // Home Screen app's window stops short of the bottom of the screen (by about the status
+  // bar's height), yet iOS still reports the full home-bar inset. That inset would push the
+  // message box up twice, and anything placed below the window is cut off, so take the
+  // missing strip off the bottom inset instead.
+  const shortBy = HOME_SCREEN_IOS && !vv?.keyboard ? Math.max(0, fullScreenHeight() - window.innerHeight) : 0;
+  const style = (
+    vv && (vv.keyboard || vv.offsetTop > 0) ? { top: vv.offsetTop, height: vv.height } : {}
+  ) as React.CSSProperties & Record<string, string | number>;
+  if (shortBy > 0) style['--sab'] = `max(0px, calc(env(safe-area-inset-bottom) - ${shortBy}px))`;
 
   return (
     <div className={`mu-app${vv?.keyboard ? ' kb' : ''}`} style={style}>
       {VV_DEBUG && vv && (
         <div className="mu-vv-debug">
-          vv {Math.round(vv.height)} @ {Math.round(vv.offsetTop)} · inner {window.innerHeight} · scrollY {Math.round(window.scrollY)} · kb {vv.keyboard ? 'yes' : 'no'}
+          vv {Math.round(vv.height)} @ {Math.round(vv.offsetTop)} · inner {window.innerHeight} · scrollY {Math.round(window.scrollY)} · kb {vv.keyboard ? 'yes' : 'no'} · short {shortBy}
         </div>
       )}
       <div className={`mu-main${drawer ? ' pushed' : ''}`}>
